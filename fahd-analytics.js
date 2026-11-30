@@ -7,6 +7,9 @@
   function getPropertyId() {
     var meta = document.querySelector('meta[name="fahd:property_id"]');
     if (meta && meta.content) return meta.content;
+    var params = new URLSearchParams(location.search);
+    var queryId = params.get("id") || params.get("prop");
+    if (queryId) return queryId;
     var match = location.pathname.match(/\/properties\/([^/]+)\/?$/);
     return match ? decodeURIComponent(match[1]) : "";
   }
