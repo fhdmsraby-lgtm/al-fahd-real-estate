@@ -80,7 +80,16 @@ function propertyPage(id, p) {
     if (image) images.push(image);
   }
   const canonical = site + "properties/" + encodeURIComponent(id) + "/";
-  const seoTitle = [title.slice(0, 35), city, "مكتب الفهد"].filter(Boolean).join(" | ").slice(0, 60);
+  // Keep the brand intact and avoid cutting Arabic words mid-word in SERP titles.
+  function truncateAtWord(value, maxLength) {
+    const text = String(value || "").replace(/\\s+/g, " ").trim();
+    if (text.length <= maxLength) return text;
+    const clipped = text.slice(0, maxLength + 1);
+    const lastSpace = clipped.lastIndexOf(" ");
+    return (lastSpace > 0 ? clipped.slice(0, lastSpace) : clipped.slice(0, maxLength)).trim();
+  }
+  const brandSuffix = " | مكتب الفهد";
+  const seoTitle = truncateAtWord([title, city].filter(Boolean).join(" | "), 60 - brandSuffix.length) + brandSuffix;
   const description = ("عقار " + type + " في " + city + " بسعر " + priceText + " جنيه. " + title.slice(0, 55) + " - مكتب الفهد للعقارات وواتساب 01040872120.").slice(0, 155);
   const price = numericPrice(priceText);
   const schema = {
