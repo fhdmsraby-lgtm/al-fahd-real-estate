@@ -77,7 +77,7 @@
         if(!l){ l=document.createElement("link"); l.setAttribute("rel","canonical"); document.head.appendChild(l); }
         l.setAttribute("href", window.fahdPropUrl(legacy));
       }
-      // دعم ?prop= القديم للتوافق - والـ Canonical الرسمي هو property.html?id=ID
+      // دعم ?prop= القديم للتوافق - والـ Canonical الرسمي هو /properties/ID/
     }catch(e){}
   });
 })();
