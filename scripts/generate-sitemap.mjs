@@ -62,7 +62,30 @@ function numericPrice(value) {
   const n = Number(String(value ?? "").replace(/,/g, "").replace(/[^\d.]/g, ""));
   return Number.isFinite(n) && n > 0 ? n : null;
 }
-function propertyPage(id, p) {
+async function materializePropertyImages(id, p) {
+  const sourceImages = (Array.isArray(p.images) ? p.images : []).map(safeUrl).filter(Boolean);
+  if (!sourceImages.length && p.image) {
+    const image = safeUrl(p.image);
+    if (image) sourceImages.push(image);
+  }
+  const output = [];
+  let assetDirReady = false;
+  for (let i = 0; i < sourceImages.length; i++) {
+    const src = sourceImages[i];
+    const match = src.match(/^data:image\/(png|jpe?g|webp|gif);base64,([\s\S]+)$/i);
+    if (!match) { output.push(src); continue; }
+    const ext = match[1].toLowerCase().replace("jpeg", "jpg");
+    const fileName = "photo-" + String(i + 1).padStart(2, "0") + "." + ext;
+    const assetDir = "properties/" + id + "/images";
+    if (!assetDirReady) { await mkdir(assetDir, { recursive: true }); assetDirReady = true; }
+    const bytes = Buffer.from(match[2].replace(/\s/g, ""), "base64");
+    if (!bytes.length) continue;
+    await writeFile(assetDir + "/" + fileName, bytes);
+    output.push(site + "properties/" + encodeURIComponent(id) + "/images/" + fileName);
+  }
+  return output;
+}
+function propertyPage(id, p, imageUrls) {
   const title = String(p.title || "عقار للبيع أو الإيجار في القاهرة");
   // "area" was historically also used to store the neighborhood name.
   const city = String(p.city || p.location || (typeof p.area === "string" && !/^[0-9]/.test(p.area.trim()) ? p.area : "القاهرة"));
@@ -74,8 +97,10 @@ function propertyPage(id, p) {
   const rooms = p.rooms ?? "-";
   const baths = p.baths ?? "-";
   const areaText = area ? String(area) : "-";
-  const images = (Array.isArray(p.images) ? p.images : []).map(safeUrl).filter(Boolean);
-  if (!images.length && p.image) {
+  const images = Array.isArray(imageUrls)
+    ? imageUrls
+    : (Array.isArray(p.images) ? p.images : []).map(safeUrl).filter(Boolean);
+  if (!images.length && p.image && !Array.isArray(imageUrls)) {
     const image = safeUrl(p.image);
     if (image) images.push(image);
   }
@@ -116,7 +141,7 @@ function propertyPage(id, p) {
     "floorSize": area ? { "@type": "QuantitativeValue", "value": area, "unitCode": "MTK" } : undefined
   };
   const jsonLd = JSON.stringify(schema).replace(/</g, "\\u003c");
-  const imageHtml = images.map((src, i) => '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title) + ' - صورة ' + (i + 1) + '" loading="lazy">').join("\n");
+  const imageHtml = images.map((src, i) => '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title) + ' - صورة ' + (i + 1) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async"' + (i === 0 ? ' fetchpriority="high"' : '') + '>').join("\n");
   const status = String(p.status || "متاح");
   return generatedMarker + '\n<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="fahd:property_id" content="' + escapeHtml(id) + '">\n<script async src="https://www.googletagmanager.com/gtag/js?id=G-6VHP88T03V"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag(\'js\',new Date());gtag(\'config\',\'G-6VHP88T03V\');</script>\n<script defer src="' + site + 'fahd-analytics.js?v=20261124"></script>\n<title>' + escapeHtml(seoTitle) + '</title>\n<meta name="description" content="' + escapeHtml(description) + '">\n<meta name="robots" content="index,follow">\n<link rel="canonical" href="' + escapeHtml(canonical) + '">\n<meta property="og:type" content="article">\n<meta property="og:site_name" content="مكتب الفهد للعقارات">\n<meta property="og:url" content="' + escapeHtml(canonical) + '">\n<meta property="og:title" content="' + escapeHtml(seoTitle) + '">\n<meta property="og:description" content="' + escapeHtml(description) + '">\n' + (images[0] ? '<meta property="og:image" content="' + escapeHtml(images[0]) + '">' : '') + '\n<script type="application/ld+json">' + jsonLd + '</scr' + 'ipt>\n<style>body{margin:0;background:#0a0a0a;color:#f7f7f7;font-family:Tahoma,Arial,sans-serif;line-height:1.8}.wrap{max-width:820px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px solid #d4af37;padding-bottom:14px}.brand{color:#d4af37;font-weight:900}.card{background:#171717;border:1px solid #333;border-radius:16px;padding:18px;margin-top:18px}h1{color:#d4af37;font-size:27px}.price{font-size:25px;color:#d4af37;font-weight:900}.muted{color:#bbb}.facts{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}.fact{background:#242424;padding:7px 12px;border-radius:9px}img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;border-radius:12px;margin:12px 0}.btn{display:inline-block;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:bold;margin:6px 4px}.gold{background:#d4af37;color:#111}.green{background:#16a34a;color:white}</style>\n</head>\n<body><main class="wrap">\n<header class="top"><div class="brand">AL FAHD REAL ESTATE<br><span class="muted">مكتب الفهد للعقارات</span></div><a class="btn gold" href="' + site + '">العودة للموقع</a></header>\n<article class="card">\n<h1>' + escapeHtml(title) + '</h1>\n<p class="muted">الموقع: ' + escapeHtml(city) + (address ? ' - ' + escapeHtml(address) : '') + '</p>\n<div class="price">' + escapeHtml(priceText) + ' جنيه</div>\n<div class="facts"><span class="fact">النوع: ' + escapeHtml(type) + '</span><span class="fact">الغرف: ' + escapeHtml(rooms) + '</span><span class="fact">الحمامات: ' + escapeHtml(baths) + '</span><span class="fact">المساحة: ' + escapeHtml(areaText) + (area ? ' م²' : '') + '</span></div>\n<p>' + escapeHtml(details).replace(/\r?\n/g, "<br>") + '</p>\n' + imageHtml + '\n<p>الحالة: ' + escapeHtml(status) + '</p>\n<button class="btn gold" type="button" onclick="copyStaticPropertyLink()">📋 نسخ رابط الشقة</button>\n<a class="btn green" href="https://wa.me/201040872120?text=' + encodeURIComponent("أريد الاستفسار عن العقار: " + title + " - " + canonical) + '">تواصل عبر واتساب 01040872120</a>\n<a class="btn gold" href="tel:+201040872120">اتصال بالمكتب</a>\n<p id="copyFeedback" class="muted" aria-live="polite"></p>\n<script>async function copyStaticPropertyLink(){const u=location.href.split("#")[0];const m=document.getElementById("copyFeedback");try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(u)}else{const t=document.createElement("textarea");t.value=u;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw new Error("copy failed")}m.textContent="تم نسخ رابط الشقة بنجاح"}catch(e){m.textContent="انسخ الرابط يدوياً: "+u}}</script>\n</article></main><script defer src="https://fhdmsraby-lgtm.github.io/al-fahd-real-estate/fahd-language.js?v=20261205"></script></body></html>\n';
 }
@@ -163,7 +188,8 @@ const urls = [
 for (const { id, property, lastmod } of properties) {
   const dir = generatedRoot + "/" + id;
   await mkdir(dir, { recursive: true });
-  await writeFile(dir + "/index.html", propertyPage(id, property), "utf8");
+  const imageUrls = await materializePropertyImages(id, property);
+  await writeFile(dir + "/index.html", propertyPage(id, property, imageUrls), "utf8");
   const loc = site + "properties/" + encodeURIComponent(id) + "/";
   urls.push('  <url><loc>' + escapeHtml(loc) + '</loc><lastmod>' + lastmod + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>');
 }

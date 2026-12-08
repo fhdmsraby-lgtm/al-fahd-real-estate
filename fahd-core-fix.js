@@ -2,14 +2,14 @@
    لا يغير تصميم ولا أقسام ولا إدارة ولا أسعار. ملف مستقل - لو اتشال الموقع بيرجع زي ما هو.
    1) Pagination: يجلب كل العقارات من Firestore مهما زاد عددها - 500 في كل صفحة - startAfter - من غير تكرار (dedup by doc id) - من غير فقدان
    2) Fresh: كاش 5 دقائق بس - بعدها يجلب جديد - مش بيانات قديمة
-   3) Unified links: الرابط الرسمي Canonical = SITE + property.html?id=ID - والرابط القديم ?prop=ID لسه شغال للتوافق
+   3) Unified links: الرابط الرسمي Canonical = SITE + properties/ID/ - وروابط الاستعلام القديمة لسه شغالة للتوافق
    4) Free quota: لا استعلامات متكررة - يجلب مرة واحدة ويخزن - ولا polling
 */
 (function(){
   var SITE="https://fhdmsraby-lgtm.github.io/al-fahd-real-estate/";
   window.FAHD_SITE=SITE;
-  // الرابط الموحد الرسمي - يستخدمه المساعد + SEO + Sitemap + property.html
-  window.fahdPropUrl=function(id){ return SITE+"property.html?id="+encodeURIComponent(String(id||"")); };
+  // الرابط الموحد الرسمي - يطابق صفحات العقارات الثابتة القابلة للفهرسة
+  window.fahdPropUrl=function(id){ return SITE+"properties/"+encodeURIComponent(String(id||""))+"/"; };
   window.fahdLegacyPropUrl=function(id){ return SITE+"properties/"+encodeURIComponent(String(id||""))+"/"; };
   // هل العقار متاح فعلا؟ - يستبعد المباع / المؤجر / المحجوز / المسودات / قيد المراجعة
   window.fahdIsAvailable=function(p){ if(!p) return false; var s=String(p.status||"متاح"); if(/قيد المراجعة|معلق|مرفوض|مسودة|مسوده|قيد|مباع|تم البيع|مؤجر|تم التأجير|غير متاح|متوقف|محجوز|تم حجز/i.test(s)) return false; return true; };
@@ -77,7 +77,7 @@
         if(!l){ l=document.createElement("link"); l.setAttribute("rel","canonical"); document.head.appendChild(l); }
         l.setAttribute("href", window.fahdPropUrl(legacy));
       }
-      // دعم ?prop= القديم للتوافق - والـ Canonical الرسمي هو property.html?id=ID
+      // دعم ?prop= القديم للتوافق - والـ Canonical الرسمي هو /properties/ID/
     }catch(e){}
   });
 })();

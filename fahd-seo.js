@@ -1,7 +1,7 @@
 /* AL FAHD - SEO v2 - Per-property + Unified Canonical + OG + Schema.org
    لا يغير تصميم ولا وظائف. ملف مستقل - لو اتشال الموقع بيرجع زي ما هو.
-   التوحيد: الرابط الرسمي Canonical = SITE + property.html?id=ID - لكل العقارات
-   الرابط القديم ?prop=ID و ?id=ID لسه شغال - لكن Canonical يشاور للرسمي - عشان Google ما يعتبرهم صفحتين مكررتين
+   التوحيد: الرابط الرسمي Canonical = SITE + properties/ID/ - لكل العقارات
+   روابط ?prop=ID و ?id=ID القديمة تظل للتوافق، وCanonical يشير لصفحة العقار الثابتة
    لو العقار مباع / مؤجر / محجوز / قيد المراجعة: robots = noindex - مش يظهر كمتاح
 */
 (function(){
@@ -24,7 +24,7 @@
   function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   function num(v){ var n=parseFloat(String(v||"").replace(/[^0-9.]/g,"")); return isNaN(n)?0:n; }
   function isAvailable(p){ var s=String(p.status||"متاح"); if(/قيد المراجعة|معلق|مرفوض|مسودة|مسوده|قيد|مباع|تم البيع|مؤجر|تم التأجير|غير متاح|متوقف|محجوز|تم حجز/i.test(s)) return false; return true; }
-  function propUrl(id){ if(typeof window.fahdPropUrl==="function") return window.fahdPropUrl(id); return SITE+"property.html?id="+encodeURIComponent(id); }
+  function propUrl(id){ if(typeof window.fahdPropUrl==="function") return window.fahdPropUrl(id); return SITE+"properties/"+encodeURIComponent(id)+"/"; }
   // Homepage SEO - افتراضي
   setMeta('meta[name="description"]',"name","description","مكتب الفهد للعقارات - شقق وفيلات للبيع والإيجار في التجمع الأول والخامس، الرحاب، مدينتي، الشروق، مصر الجديدة، المعادي، 6 أكتوبر - مباشر مع المالك.");
   setMeta('meta[property="og:title"]',"property","og:title","مكتب الفهد للعقارات | AL FAHD REAL ESTATE");
