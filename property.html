@@ -23,8 +23,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>عقار | مكتب الفهد للعقارات</title>
 <meta name="description" content="تفاصيل العقار - مكتب الفهد للعقارات - واتساب 01040872120">
-<link rel="canonical" href="https://fhdmsraby-lgtm.github.io/al-fahd-real-estate/property.html">
-<!-- Canonical الحقيقي لكل عقار بيتحدد بـ JavaScript تحت: property.html?id=ID - عشان كل عقار له Canonical خاص بيه - والرابط القديم ?prop=ID و ?id=ID لسه شغال -->
+<!-- Canonical is added after a valid property is loaded; static /properties/ID/ pages are preferred for indexing. -->
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="مكتب الفهد للعقارات">
@@ -50,17 +49,17 @@ async function load(){
   var id=params.get("id")||params.get("prop")||"";
   // دعم /properties/apartment-123/ عن طريق 404.html اللي بتحول لـ property.html?id=...
   if(!id){ var m=location.pathname.match(/properties\/([^\/]+)/); if(m) id=decodeURIComponent(m[1]); }
-  if(!id){ document.getElementById("box").innerHTML="لم يتم تحديد عقار. <a href='./'>العودة للموقع</a>"; return; }
+  if(!id){ var emptyRobots=document.querySelector('meta[name="robots"]'); if(emptyRobots) emptyRobots.setAttribute("content","noindex,follow"); document.getElementById("box").innerHTML="لم يتم تحديد عقار. <a href='./'>العودة للموقع</a>"; return; }
   try{
     var doc=await db.collection("properties").doc(id).get();
-    if(!doc.exists){ document.getElementById("box").innerHTML="العقار غير موجود أو تم إيقافه. <a href='./'>العودة للموقع</a>"; return; }
+    if(!doc.exists){ var missingRobots=document.querySelector('meta[name="robots"]'); if(missingRobots) missingRobots.setAttribute("content","noindex,follow"); document.getElementById("box").innerHTML="العقار غير موجود أو تم إيقافه. <a href='./'>العودة للموقع</a>"; return; }
     var p=doc.data();
     var status=String(p.status||"متاح");
     var isSold=/قيد المراجعة|معلق|مرفوض|مسودة|مسوده|قيد|مباع|تم البيع|مؤجر|تم التأجير|غير متاح|متوقف|محجوز|تم حجز/i.test(status);
     document.title=(p.title||"عقار")+" - "+(p.city||"")+" | مكتب الفهد للعقارات";
     var imgs=(p.images&&p.images.length?p.images:(p.image?[p.image]:[]));
     var imgsHtml=imgs.map(function(u){return '<img src="'+u+'" alt="'+esc(p.title)+'">';}).join("");
-    var canonUrl="https://fhdmsraby-lgtm.github.io/al-fahd-real-estate/property.html?id="+encodeURIComponent(id);
+    var canonUrl="https://fhdmsraby-lgtm.github.io/al-fahd-real-estate/properties/"+encodeURIComponent(id)+"/";
     var schema={"@context":"https://schema.org","@type":"RealEstateListing","name":p.title,"description":p.details||p.title,"url":canonUrl,"image":imgs,"offers":{"@type":"Offer","price":num(p.price),"priceCurrency":"EGP","availability":isSold?"https://schema.org/OutOfStock":"https://schema.org/InStock"},"address":{"@type":"PostalAddress","addressLocality":p.city||"القاهرة","streetAddress":p.address||"","addressCountry":"EG"},"numberOfRooms":num(p.rooms),"numberOfBathroomsTotal":num(p.baths),"floorSize":{"@type":"QuantitativeValue","value":num(p.area),"unitCode":"MTK"}};
     // v2 - Canonical + OG + robots لكل عقار لوحده - الرابط الرسمي = property.html?id=ID
     // canonUrl معرف فوق - قبل Schema
