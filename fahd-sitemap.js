@@ -5,7 +5,7 @@
    - يستبعد المباع / المؤجر / المحجوز / المسودات / قيد المراجعة
    - لو العقارات <= 900: ملف sitemap.xml واحد
    - لو أكتر: Sitemap Index + ملفات sitemap-properties-1.xml, -2.xml ... كل ملف 1000 رابط (أمان أقل من حد Google 50000)
-   - كل رابط = SITE + property.html?id=ID - الرابط الرسمي الموحد
+   - كل رابط = SITE + properties/ID/ - الرابط الرسمي الموحد
    - انسخ الناتج والصقه في GitHub - ملفات sitemap.xml / sitemap-index.xml / sitemap-properties-N.xml
 */
 async function fahdGenerateSitemaps(){
@@ -34,8 +34,8 @@ async function fahdGenerateSitemaps(){
   function urlEntry(loc, lastmod, freq, pri){ return "  <url><loc>"+escXml(loc)+"</loc>"+(lastmod?"<lastmod>"+lastmod+"</lastmod>":"")+"<changefreq>"+freq+"</changefreq><priority>"+pri+"</priority></url>"; }
   function wrap(urls){ return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join("\n")+"\n</urlset>"; }
   if(avail.length<=900){
-    var urls=[urlEntry(SITE, today, "daily", "1.0"), urlEntry(SITE+"property.html", today, "weekly", "0.7")];
-    avail.forEach(function(p){ urls.push(urlEntry(SITE+"property.html?id="+encodeURIComponent(p._id), (String(p.createdAt||"").slice(0,10)||today), "weekly", "0.8")); });
+    var urls=[urlEntry(SITE, today, "daily", "1.0")];
+    avail.forEach(function(p){ urls.push(urlEntry(SITE+"properties/"+encodeURIComponent(p._id)+"/", (String(p.createdAt||"").slice(0,10)||today), "weekly", "0.8")); });
     files["sitemap.xml"]=wrap(urls);
     files["sitemap-index.xml"]='<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>'+SITE+'sitemap.xml</loc><lastmod>'+today+'</lastmod></sitemap>\n</sitemapindex>';
   } else {
@@ -45,7 +45,7 @@ async function fahdGenerateSitemaps(){
     chunks.forEach(function(chunk, idx){
       var name="sitemap-properties-"+(idx+1)+".xml";
       var urls=[];
-      if(idx===0){ urls.push(urlEntry(SITE, today, "daily", "1.0")); urls.push(urlEntry(SITE+"property.html", today, "weekly", "0.7")); }
+      if(idx===0){ urls.push(urlEntry(SITE, today, "daily", "1.0")); }
       chunk.forEach(function(p){ urls.push(urlEntry(SITE+"property.html?id="+encodeURIComponent(p._id), (String(p.createdAt||"").slice(0,10)||today), "weekly", "0.8")); });
       files[name]=wrap(urls);
       indexEntries.push("  <sitemap><loc>"+SITE+name+"</loc><lastmod>"+today+"</lastmod></sitemap>");
