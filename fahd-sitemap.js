@@ -46,7 +46,7 @@ async function fahdGenerateSitemaps(){
       var name="sitemap-properties-"+(idx+1)+".xml";
       var urls=[];
       if(idx===0){ urls.push(urlEntry(SITE, today, "daily", "1.0")); }
-      chunk.forEach(function(p){ urls.push(urlEntry(SITE+"property.html?id="+encodeURIComponent(p._id), (String(p.createdAt||"").slice(0,10)||today), "weekly", "0.8")); });
+      chunk.forEach(function(p){ urls.push(urlEntry(SITE+"properties/"+encodeURIComponent(p._id)+"/", (String(p.createdAt||"").slice(0,10)||today), "weekly", "0.8")); });
       files[name]=wrap(urls);
       indexEntries.push("  <sitemap><loc>"+SITE+name+"</loc><lastmod>"+today+"</lastmod></sitemap>");
     });
