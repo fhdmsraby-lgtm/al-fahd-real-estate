@@ -30,7 +30,6 @@ Disallow: /admin.html
 Disallow: /admin
 Disallow: /private/
 Disallow: /*?prop= # الرابط القديم ?prop= - ممنوع عشان ما يتفهرسش مرتين - Canonical هو property.html?id=
-# property.html?id= هو Canonical الرسمي - مسموح - مش ممنوع
 
-Sitemap: https://fhdmsraby-lgtm.github.io/al-fahd-real-estate/sitemap-index.xml
+# خريطة الموقع الرسمية الوحيدة
 Sitemap: https://fhdmsraby-lgtm.github.io/al-fahd-real-estate/sitemap.xml
